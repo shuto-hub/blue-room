@@ -1,0 +1,1494 @@
+/* ==========================================================================
+   「青い部屋 (THE BLUE ROOM)」コアスタイルシート
+   ========================================================================== */
+
+/* 根幹テーマ変数 */
+:root {
+  --bg-primary: #070a13;
+  --bg-secondary: #0e1324;
+  --bg-tertiary: #151c33;
+  --text-primary: #e6f1ff;
+  --text-secondary: #8c9cb3;
+  --text-muted: #53647a;
+  
+  --blue-glow: #00d2ff;
+  --blue-glow-muted: #005f80;
+  --neon-blue: #0055ff;
+  --blood-blue: #000411;
+  --error-cyan: #00f3ff;
+  
+  /* X（Chirper）カラー */
+  --x-border: #2f3336;
+  --x-hover: rgba(29, 161, 242, 0.1);
+  --x-action: #1d9bf0;
+  
+  /* Wikiカラー */
+  --wiki-bg: #ffffff;
+  --wiki-panel: #fcfbfa;
+  --wiki-border: #eae3d2;
+  --wiki-accent: #ff6f00;
+}
+
+/* 全体リセット & ベース */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Noto Sans JP', 'Outfit', sans-serif;
+  overflow-x: hidden;
+  height: 100vh;
+  position: relative;
+  overflow-y: hidden;
+}
+
+/* ==========================================================================
+   走査線 & CRTノイズエフェクト (CRT Scanlines Overlay)
+   ========================================================================== */
+.crt-scanlines::after {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+              linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  background-size: 100% 3px, 3px 100%;
+  pointer-events: none;
+  z-index: 99999;
+}
+
+/* 微細な画面の揺れ・ノイズアニメーション */
+@keyframes crt-flicker {
+  0% { opacity: 0.985; }
+  50% { opacity: 0.995; }
+  100% { opacity: 0.985; }
+}
+
+.crt-scanlines {
+  animation: crt-flicker 0.15s infinite;
+}
+
+/* ==========================================================================
+   共通汎用コンポーネント (Global Styles)
+   ========================================================================== */
+.full-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.full-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-blue), var(--blue-glow));
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+  transition: all 0.3s ease;
+  outline: none;
+  letter-spacing: 1px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+  filter: brightness(1.1);
+}
+
+.glass-panel {
+  background: rgba(14, 19, 36, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 210, 255, 0.15);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   1. 音響調整 & エントリー画面 (Boot Screen Styles)
+   ========================================================================== */
+#boot-screen {
+  background-color: #02040a;
+  background-image: radial-gradient(circle at center, #061127 0%, #02040a 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.boot-container {
+  max-width: 600px;
+  width: 90%;
+  text-align: center;
+  padding: 40px;
+}
+
+.glitch-title {
+  font-size: 5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 6px;
+  position: relative;
+  text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+  margin-bottom: 5px;
+}
+
+/* タイトルグリッチエフェクト */
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: transparent;
+}
+
+.glitch-title::before {
+  left: 2px;
+  text-shadow: -1px 0 var(--error-cyan);
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 5s infinite linear alternate-reverse;
+}
+
+.glitch-title::after {
+  left: -2px;
+  text-shadow: -1px 0 var(--neon-blue);
+  clip: rect(85px, 450px, 140px, 0);
+  animation: glitch-anim2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(15px, 9999px, 66px, 0); }
+  10% { clip: rect(85px, 9999px, 5px, 0); }
+  20% { clip: rect(34px, 9999px, 115px, 0); }
+  100% { clip: rect(67px, 9999px, 45px, 0); }
+}
+
+@keyframes glitch-anim2 {
+  0% { clip: rect(70px, 9999px, 105px, 0); }
+  15% { clip: rect(12px, 9999px, 85px, 0); }
+  30% { clip: rect(95px, 9999px, 3px, 0); }
+  100% { clip: rect(50px, 9999px, 120px, 0); }
+}
+
+.sub-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.5rem;
+  color: var(--blue-glow);
+  letter-spacing: 12px;
+  margin-bottom: 40px;
+  text-indent: 12px;
+}
+
+.boot-warning {
+  background: rgba(0, 85, 255, 0.05);
+  border-left: 4px solid var(--neon-blue);
+  padding: 20px;
+  text-align: left;
+  margin-bottom: 40px;
+  border-radius: 0 8px 8px 0;
+}
+
+.warning-header {
+  color: var(--error-cyan);
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+}
+
+.boot-warning p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.boot-audio-calibrate {
+  margin-bottom: 40px;
+}
+
+.calibrate-text {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 15px;
+}
+
+.boot-footer {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: 'Share Tech Mono', monospace;
+}
+
+/* ネオンの拍動アニメーション */
+.neon-pulse {
+  animation: neon-pulse-glow 2s infinite alternate;
+}
+
+@keyframes neon-pulse-glow {
+  0% { box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3); }
+  100% { box-shadow: 0 4px 25px rgba(0, 210, 255, 0.7); }
+}
+
+/* ==========================================================================
+   2. プレイヤー名入力画面 (Setup Screen Styles)
+   ========================================================================== */
+#setup-screen {
+  background-color: #040712;
+}
+
+.setup-container {
+  width: 90%;
+  max-width: 450px;
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+}
+
+.setup-header {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--blue-glow);
+  letter-spacing: 4px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid rgba(0, 210, 255, 0.2);
+  padding-bottom: 15px;
+}
+
+.setup-instruction {
+  font-size: 1rem;
+  color: var(--text-primary);
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  background: rgba(7, 10, 19, 0.8);
+  border: 1px solid rgba(0, 210, 255, 0.2);
+  border-radius: 8px;
+  padding: 10px 15px;
+  margin-bottom: 12px;
+  transition: border-color 0.3s;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--blue-glow);
+}
+
+.input-prefix {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--blue-glow);
+  margin-right: 5px;
+}
+
+#player-username {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 600;
+  width: 100%;
+  outline: none;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.setup-tip {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 30px;
+}
+
+/* ==========================================================================
+   3. メインレイアウトビュー
+   ========================================================================== */
+#app-view {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+.view-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.view-panel.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ==========================================================================
+   A. SNS「X (Chirper)」クローンデザイン
+   ========================================================================== */
+#x-view {
+  background-color: #000;
+  color: #e7e9ea;
+  display: grid;
+  grid-template-columns: 275px 1fr 350px;
+  max-width: 1250px;
+  margin: 0 auto;
+  height: 100%;
+  border-left: 1px solid var(--x-border);
+  border-right: 1px solid var(--x-border);
+  overflow: hidden;
+}
+
+/* 左サイドバー */
+.x-sidebar {
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--x-border);
+  height: 100%;
+  justify-content: space-between;
+}
+
+.sidebar-logo {
+  padding: 12px;
+  color: #e7e9ea;
+  width: fit-content;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  flex-grow: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 9999px;
+  color: #e7e9ea;
+  text-decoration: none;
+  font-size: 1.15rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+  width: fit-content;
+}
+
+.nav-item:hover {
+  background-color: rgba(231, 233, 234, 0.1);
+}
+
+.nav-item.active {
+  font-weight: 700;
+}
+
+.btn-post {
+  background-color: var(--x-action);
+  color: #fff;
+  border: none;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 15px 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  width: 90%;
+  margin-top: 15px;
+  transition: background-color 0.2s;
+}
+
+.btn-post:hover {
+  background-color: #1a8cd8;
+}
+
+.avatar-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #333;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.avatar-placeholder.small {
+  width: 40px;
+  height: 40px;
+}
+
+.current-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 9999px;
+  margin-bottom: 10px;
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+}
+
+.user-meta .display-name {
+  font-weight: 700;
+}
+
+.user-meta .handle-name {
+  color: var(--text-muted);
+}
+
+/* 中央タイムライン */
+.x-timeline {
+  border-right: 1px solid var(--x-border);
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* スクロールバー非表示 (Xのフィードに似せる) */
+.x-timeline::-webkit-scrollbar {
+  width: 8px;
+}
+.x-timeline::-webkit-scrollbar-track {
+  background: transparent;
+}
+.x-timeline::-webkit-scrollbar-thumb {
+  background: #393e41;
+  border-radius: 4px;
+}
+
+.timeline-header {
+  position: sticky;
+  top: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--x-border);
+  z-index: 10;
+}
+
+.header-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 15px 15px 5px 15px;
+}
+
+.header-tabs {
+  display: flex;
+  width: 100%;
+}
+
+.header-tabs .tab {
+  flex: 1;
+  text-align: center;
+  padding: 15px 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: #71767b;
+  position: relative;
+  transition: background-color 0.2s;
+}
+
+.header-tabs .tab:hover {
+  background-color: rgba(231, 233, 234, 0.05);
+}
+
+.header-tabs .tab.active {
+  color: #e7e9ea;
+  font-weight: 700;
+}
+
+.header-tabs .tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 4px;
+  background-color: var(--x-action);
+  border-radius: 2px;
+}
+
+.timeline-post-creator {
+  display: flex;
+  padding: 15px;
+  gap: 12px;
+  border-bottom: 1px solid var(--x-border);
+}
+
+.creator-input-area {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.creator-input-area input {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: #e7e9ea;
+  outline: none;
+  width: 100%;
+}
+
+.creator-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(47, 51, 54, 0.5);
+  padding-top: 12px;
+}
+
+.toolbar-icons {
+  color: var(--x-action);
+  font-size: 1.1rem;
+  cursor: default;
+}
+
+.btn-post-action {
+  background-color: var(--x-action);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ポスト本体スタイル */
+.x-post {
+  display: flex;
+  padding: 15px;
+  gap: 12px;
+  border-bottom: 1px solid var(--x-border);
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.x-post:hover {
+  background-color: rgba(255, 255, 255, 0.015);
+}
+
+.post-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-grow: 1;
+}
+
+.post-header {
+  display: flex;
+  gap: 5px;
+  font-size: 0.95rem;
+}
+
+.post-header .user-name {
+  font-weight: 700;
+  color: #e7e9ea;
+}
+
+.post-header .user-handle {
+  color: #71767b;
+}
+
+.post-header .post-time {
+  color: #71767b;
+}
+
+.post-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #e7e9ea;
+  word-break: break-all;
+}
+
+.post-link-preview {
+  margin-top: 10px;
+  border: 1px solid var(--x-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #000;
+  transition: background-color 0.2s;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.post-link-preview:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.preview-img {
+  width: 100%;
+  height: 180px;
+  background-color: #111;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.preview-glitch-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle, rgba(0, 85, 255, 0.1) 0%, rgba(0, 0, 0, 0.6) 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--blue-glow);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.5rem;
+}
+
+.preview-meta {
+  padding: 12px;
+  font-size: 0.9rem;
+}
+
+.preview-domain {
+  color: #71767b;
+  font-size: 0.8rem;
+  text-transform: lowercase;
+  margin-bottom: 4px;
+}
+
+.preview-title {
+  font-weight: 600;
+  color: #e7e9ea;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.preview-description {
+  color: #71767b;
+  font-size: 0.85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  max-width: 425px;
+  color: #71767b;
+  font-size: 0.85rem;
+}
+
+.post-actions span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+}
+
+.post-actions span:hover {
+  color: var(--x-action);
+}
+
+/* 右側トレンド */
+.x-trends-panel {
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search-box-wrapper {
+  position: sticky;
+  top: 0;
+  background-color: #000;
+  padding: 4px 0 12px 0;
+  z-index: 10;
+}
+
+.search-box {
+  width: 100%;
+  background-color: #202327;
+  border: none;
+  border-radius: 9999px;
+  padding: 12px 20px;
+  color: #fff;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.search-box::placeholder {
+  color: #71767b;
+}
+
+.glass-card {
+  background-color: #16181c;
+  border-radius: 16px;
+  padding: 15px;
+}
+
+.trends-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.trend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  cursor: default;
+}
+
+.trend-category {
+  font-size: 0.8rem;
+  color: #71767b;
+}
+
+.trend-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.trend-posts {
+  font-size: 0.8rem;
+  color: #71767b;
+}
+
+.who-to-follow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.follow-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.follow-meta {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.follow-meta .name {
+  font-weight: 700;
+}
+
+.follow-meta .handle {
+  color: var(--text-muted);
+}
+
+#wiki-view {
+  background-color: #f7f4eb !important;
+  color: #222222 !important;
+  overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+}
+
+#wiki-view a {
+  color: #0055ff !important;
+  text-decoration: underline;
+}
+
+#wiki-view a:hover {
+  color: #ff6f00 !important;
+}
+
+#wiki-view h1,
+#wiki-view h2,
+#wiki-view h3,
+#wiki-view h4,
+#wiki-view p,
+#wiki-view li,
+#wiki-view ol,
+#wiki-view ul,
+#wiki-view span,
+#wiki-view div:not(.horror-blue-ad-text):not(.blue-scanlines) {
+  color: #222222;
+}
+
+#wiki-view .horror-blue-ad-text {
+  color: #ffffff !important;
+}
+
+.wiki-logo {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ff6f00 !important;
+  letter-spacing: 1px;
+}
+
+.wiki-title {
+  color: #111111 !important;
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e0dacb;
+  padding-bottom: 12px;
+}
+
+.comment-user {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ff6f00 !important;
+  margin-bottom: 4px;
+}
+
+.comment-text {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #333333 !important;
+}
+
+/* Wikiヘッダー */
+.wiki-header {
+  background-color: #ffffff;
+  border-bottom: 2px solid #e0dacb;
+}
+
+.wiki-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 95%;
+  padding: 15px 0;
+}
+
+.wiki-logo {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ff6f00;
+  letter-spacing: 1px;
+}
+
+.wiki-search input {
+  background-color: #fdfdfd;
+  border: 1px solid #d0c8b5;
+  color: #333333;
+  padding: 8px 16px;
+  border-radius: 4px;
+  width: 250px;
+}
+
+.wiki-nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 95%;
+  display: flex;
+  gap: 10px;
+  padding-bottom: 2px;
+}
+
+.wiki-nav a {
+  color: #555555;
+  text-decoration: none;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 4px 4px 0 0;
+  transition: all 0.2s;
+}
+
+.wiki-nav a:hover {
+  background-color: #eae3d2;
+}
+
+.wiki-nav a.active {
+  background-color: #f7f4eb;
+  color: #ff6f00;
+  border-top: 3px solid #ff6f00;
+}
+
+/* Wiki本体レイアウト */
+.wiki-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  max-width: 1200px;
+  margin: 20px auto;
+  width: 95%;
+  gap: 20px;
+  flex-grow: 1;
+}
+
+/* Wiki左右カラム */
+.wiki-sidebar-left,
+.wiki-sidebar-right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wiki-ad-left {
+  border: 1px solid #e0dacb;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 400px;
+}
+
+.wiki-ad-card {
+  border: 1px solid #e0dacb;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wiki-ad-img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  max-height: 250px;
+}
+
+.wiki-ad-label {
+  font-size: 0.75rem;
+  color: #777777;
+  padding: 6px;
+  text-align: center;
+  background-color: #faf9f6;
+  border-top: 1px solid #e0dacb;
+}
+
+.wiki-menu-card {
+  background-color: #ffffff;
+  border: 1px solid #e0dacb;
+  border-radius: 8px;
+  padding: 15px;
+}
+
+.wiki-menu-title {
+  font-weight: 700;
+  color: #111111;
+  border-bottom: 2px solid #e0dacb;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.wiki-menu-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wiki-menu-list a {
+  color: #555555;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.wiki-menu-list a:hover {
+  color: #ff6f00;
+}
+
+/* Wiki中央コンテンツ */
+.wiki-main-content {
+  background-color: #ffffff;
+  border: 1px solid #e0dacb;
+  border-radius: 8px;
+  padding: 25px;
+  height: fit-content;
+}
+
+.wiki-breadcrumb {
+  font-size: 0.8rem;
+  color: #777777;
+  margin-bottom: 12px;
+}
+
+.wiki-title {
+  color: #111111;
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e0dacb;
+  padding-bottom: 12px;
+}
+
+.wiki-article h2 {
+  color: #ff6f00;
+  font-size: 1.25rem;
+  margin: 25px 0 12px 0;
+  border-left: 4px solid #ff6f00;
+  padding-left: 10px;
+}
+
+.wiki-article p {
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
+.wiki-article ul,
+.wiki-article ol {
+  margin: 0 0 20px 20px;
+  line-height: 1.6;
+}
+
+.wiki-alert-box {
+  background-color: #fff9e6;
+  border: 1px solid #ffe499;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  color: #735100;
+}
+
+.wiki-alert-box strong {
+  color: #d49b00;
+}
+
+/* コメントセクション */
+.wiki-comment-section {
+  margin-top: 40px;
+  border-top: 1px dashed #e0dacb;
+  padding-top: 25px;
+}
+
+.wiki-comment-section h3 {
+  color: #111111;
+  font-size: 1.15rem;
+  margin-bottom: 15px;
+}
+
+.comment-item {
+  border-bottom: 1px solid #e0dacb;
+  padding: 12px 0;
+}
+
+.comment-user {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ff6f00;
+  margin-bottom: 4px;
+}
+
+.comment-text {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #333333;
+}
+
+/* ==========================================================================
+   怪異の引き金：青い文字化け広告 (Horror Blue Ad Banner - Flat Simple)
+   ========================================================================== */
+.horror-trigger-container {
+  box-shadow: none;
+}
+
+.horror-blue-ad {
+  background-color: #0000ff !important; /* 純粋な真っ青 */
+  height: 250px;
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  transition: none;
+}
+
+.horror-blue-ad-text {
+  font-family: 'Shippori Mincho B1', 'MS Mincho', 'ＭＳ 明朝', 'Sawarabi Mincho', serif;
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: #ffffff !important; /* 純粋な白 */
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+/* Wikiフッター */
+.wiki-footer {
+  background-color: #ffffff;
+  border-top: 1px solid #e0dacb;
+  padding: 20px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #777777;
+  margin-top: 40px;inite;
+}
+
+@keyframes mini-glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-1px, 1px); }
+  40% { transform: translate(1px, -1px); }
+  60% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+
+/* Wikiフッター */
+.wiki-footer {
+  background-color: var(--wiki-panel);
+  border-top: 1px solid var(--wiki-border);
+  padding: 20px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #71767b;
+  margin-top: 40px;
+}
+
+/* ==========================================================================
+   4. 模擬ポップアップウィンドウ (Win98 / Cyber Blue Popup Style)
+   ========================================================================== */
+#simulated-popups-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 3500;
+}
+
+.win98-popup {
+  position: absolute;
+  width: 400px;
+  height: 250px;
+  background-color: #0000ff; /* 鮮烈な単色ブルー */
+  border: 4px solid #00d2ff;  /* ネオンライトブルーの境界 */
+  box-shadow: 0 10px 30px rgba(0, 85, 255, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  z-index: 1000;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* ウィンドウが狂暴に揺れ動くアニメーション */
+@keyframes shake-wild {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-8px, 6px) rotate(-1deg); }
+  20% { transform: translate(7px, -9px) rotate(1deg); }
+  30% { transform: translate(-5px, 8px) rotate(0deg); }
+  40% { transform: translate(8px, -4px) rotate(1.5deg); }
+  50% { transform: translate(-9px, 7px) rotate(-1.5deg); }
+  60% { transform: translate(6px, -6px) rotate(0.5deg); }
+  70% { transform: translate(-7px, 8px) rotate(-1deg); }
+  80% { transform: translate(8px, -8px) rotate(1deg); }
+  90% { transform: translate(-6px, 5px) rotate(0deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.win98-popup.shaking {
+  animation: shake-wild 0.15s infinite;
+}
+
+.win98-popup.shaking-heavy {
+  animation: shake-wild 0.08s infinite;
+}
+
+/* タイトルバー */
+.popup-title-bar {
+  background: linear-gradient(90deg, #001133, #0055ff);
+  color: #fff;
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: bold;
+  border-bottom: 2px solid #00d2ff;
+  letter-spacing: 1px;
+}
+
+.popup-title-text {
+  font-size: 0.85rem;
+}
+
+.popup-close-btn {
+  background-color: #0000ff;
+  color: #fff;
+  border: 1.5px solid #00d2ff;
+  padding: 1px 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.popup-close-btn:hover {
+  background-color: #ff0000;
+  border-color: #ffaaaa;
+  color: #fff;
+}
+
+/* ポップアップ本文 */
+.popup-body-content {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+  text-align: center;
+}
+
+.popup-main-text {
+  font-family: 'Shippori Mincho B1', 'MS Mincho', 'ＭＳ 明朝', 'Sawarabi Mincho', 'Hiragino Mincho ProN', serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 4px;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+/* ==========================================================================
+   5. クライマックス：全画面侵食 / シャットダウンオーバーレイ
+   ========================================================================== */
+#horror-climax-overlay {
+  background-color: #000000;
+  z-index: 2000;
+}
+
+/* タイムラインバグ崩壊アニメーション */
+.glitch-active {
+  animation: glitch-vibrate 0.1s infinite;
+  filter: hue-rotate(90deg) contrast(1.5) brightness(1.2);
+}
+
+@keyframes glitch-vibrate {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 3px); }
+  50% { transform: translate(3px, -1px); }
+  75% { transform: translate(-3px, -3px); }
+  100% { transform: translate(1px, 2px); }
+}
+
+/* Windows 11風シャットダウン画面 */
+.shutdown-container {
+  display: none; /* 初期非表示 */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #000411; /* ディープブラックブルー */
+  width: 100%;
+  height: 100%;
+}
+
+.shutdown-progress-ring {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 25px;
+}
+
+.ring-svg {
+  animation: rotate 2s linear infinite;
+  width: 100%;
+  height: 100%;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 4;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: #00d2ff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 250;
+  stroke-dashoffset: 200;
+  animation: ring-dash 1.5s ease-in-out infinite;
+}
+
+@keyframes rotate {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes ring-dash {
+  0% {
+    stroke-dashoffset: 200;
+  }
+  50% {
+    stroke-dashoffset: 50;
+    transform: rotate(135deg);
+  }
+  100% {
+    stroke-dashoffset: 200;
+    transform: rotate(450deg);
+  }
+}
+
+.shutdown-message {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 300;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+/* CRTモニター電源オフ(光収縮)アニメーション */
+#crt-off-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: #fff;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0);
+}
+
+.crt-shutdown-active {
+  animation: crt-power-off 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes crt-power-off {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+    box-shadow: 0 0 0px #fff;
+  }
+  15% {
+    opacity: 1;
+    transform: scale(100, 0.1); /* 横一本線 */
+    box-shadow: 0 0 20px #00d2ff;
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.1, 0.1); /* 輝く極小のドット */
+    box-shadow: 0 0 10px #00d2ff;
+  }
+  85% {
+    opacity: 1;
+    transform: scale(0.01, 0.01);
+    box-shadow: 0 0 2px #fff;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0);
+    box-shadow: 0 0 0px #fff;
+  }
+}
+
+/* ==========================================================================
+   6. ゲームオーバー & リトライ画面 (404 Not Found で上書き)
+   ========================================================================== */
+#gameover-screen {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #000000 !important;
+}
+
+/* ==========================================================================
+   7. Document Picture-in-Picture (PiP) 専用インサイドスタイル
+   ========================================================================== */
+/* PiPウィンドウの内部で適用されるスタイル（JSで動的にheadに注入される） */
+.pip-body {
+  background-color: #0000ff; /* 単色の青 */
+  color: #ffffff;
+  font-family: 'Noto Sans JP', sans-serif;
+  margin: 0;
+  padding: 20px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+
+.pip-crt::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.pip-header {
+  border-bottom: 2px solid #00d2ff;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.pip-title {
+  font-size: 1.15rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  animation: glow-cycle 1.5s infinite alternate;
+}
+
+@keyframes glow-cycle {
+  0% { text-shadow: 0 0 4px #fff; }
+  100% { text-shadow: 0 0 10px #00d2ff; }
+}
+
+/* 犠牲者名簿スクロールエリア */
+.pip-registry-container {
+  flex-grow: 1;
+  border: 1px solid rgba(0, 210, 255, 0.3);
+  background-color: #0000bb;
+  padding: 15px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+}
+
+.pip-scroll-wrapper {
+  position: absolute;
+  bottom: -150%;
+  left: 3%;
+  right: 3%;
+  width: 94%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px 10px;
+}
+
+.pip-registry-item {
+  font-family: 'Shippori Mincho B1', 'MS Mincho', 'ＭＳ 明朝', 'Sawarabi Mincho', 'Hiragino Mincho ProN', serif;
+  font-size: 1.25rem;
+  color: #ffffff;
+  letter-spacing: 1px;
+}

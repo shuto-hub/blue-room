@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>青い部屋 - THE BLUE ROOM</title>
+  <!-- Outfit & Google Fonts for modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+JP:wght@300;400;700&family=Share+Tech+Mono&family=Sawarabi+Mincho&family=Shippori+Mincho+B1:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="crt-scanlines">
+
+  <!-- ==========================================
+       1. 音響調整 & エントリー画面 (Boot Screen)
+       ========================================== -->
+  <div id="boot-screen" class="full-overlay active">
+    <div class="boot-container">
+      <div class="glitch-title" data-text="青い部屋">青い部屋</div>
+      <div class="sub-title">THE BLUE ROOM</div>
+      
+      <div class="boot-warning">
+        <p class="warning-header">[!] WARNING</p>
+        <p>本作には一部ショッキングな描写、光の点滅、精神的ホラー演出が含まれます。</p>
+        <p>ヘッドフォンの着用と、暗い部屋でのプレイを強く推奨します。</p>
+      </div>
+
+      <div class="boot-audio-calibrate">
+        <p class="calibrate-text">ブラウザの音響システムを初期化します</p>
+        <button id="btn-initialize" class="btn-primary neon-pulse">システムを起動する</button>
+      </div>
+      
+      <div class="boot-footer">© 2003-2026 O-Toro / Rebirth Project. All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       2. プレイヤー名入力画面 (Setup Screen)
+       ========================================== -->
+  <div id="setup-screen" class="full-overlay">
+    <div class="setup-container glass-panel">
+      <div class="setup-header">AUTHENTICATION</div>
+      <div class="setup-body">
+        <p class="setup-instruction">Chirper (SNS) アカウントを確立してください。</p>
+        <div class="input-wrapper" style="margin-bottom: 15px;">
+          <input type="text" id="player-realname" placeholder="お名前（本名）" maxlength="15" value="田中 義和" style="background: transparent; border: none; color: var(--text-primary); font-size: 1.1rem; font-weight: 600; width: 100%; outline: none; font-family: 'Noto Sans JP', sans-serif;">
+        </div>
+        <div class="input-wrapper">
+          <span class="input-prefix">@</span>
+          <input type="text" id="player-username" placeholder="ユーザー名" maxlength="15" value="yoshi0902" style="background: transparent; border: none; color: var(--text-primary); font-size: 1.1rem; font-weight: 600; width: 100%; outline: none; font-family: 'Share Tech Mono', monospace;">
+        </div>
+        <p class="setup-tip">※実在の個人情報を入力する必要はありません。</p>
+        <button id="btn-start-game" class="btn-primary">ログインを確立する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       3. メインアプリケーションビュー (App View)
+       ========================================== -->
+  <div id="app-view">
+    
+    <!-- ==========================================
+         A. SNS「X (Chirper)」クローンビュー
+         ========================================== -->
+    <div id="x-view" class="view-panel active">
+      <!-- 左サイドバー (Sidebar) -->
+      <aside class="x-sidebar">
+        <div class="sidebar-logo">
+          <!-- Stylized Cybernetic Bird Logo -->
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+          </svg>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active"><span class="icon">🏠</span><span class="text">ホーム</span></a>
+          <a href="#" class="nav-item"><span class="icon">🔍</span><span class="text">話題を検索</span></a>
+          <a href="#" class="nav-item"><span class="icon">🔔</span><span class="text">通知</span></a>
+          <a href="#" class="nav-item"><span class="icon">✉️</span><span class="text">メッセージ</span></a>
+          <a href="#" class="nav-item"><span class="icon">🔖</span><span class="text">ブックマーク</span></a>
+          <a href="#" class="nav-item"><span class="icon">👤</span><span class="text">プロフィール</span></a>
+        </nav>
+        <button class="btn-post">ポストする</button>
+        
+        <!-- 現在のアカウント情報 -->
+        <div class="current-user-info">
+          <div class="avatar-placeholder small"></div>
+          <div class="user-meta">
+            <div class="display-name">あなた</div>
+            <div class="handle-name" id="current-user-handle">@Kepler_01</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 中央タイムライン (Timeline) -->
+      <main class="x-timeline">
+        <header class="timeline-header">
+          <div class="header-title">ホーム</div>
+          <div class="header-tabs">
+            <div class="tab active">おすすめ</div>
+            <div class="tab">フォロー中</div>
+          </div>
+        </header>
+
+        <!-- ポスト入力エリア (ダミー) -->
+        <div class="timeline-post-creator">
+          <div class="avatar-placeholder small"></div>
+          <div class="creator-input-area">
+            <input type="text" placeholder="いまどうしてる？" disabled>
+            <div class="creator-toolbar">
+              <div class="toolbar-icons">🖼️ 📊 😀 📅 📍</div>
+              <button class="btn-post-action" disabled>ポスト</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- フィード (Feed) -->
+        <div id="x-feed">
+          <!-- 動的、または初期静的ポストが入る -->
+        </div>
+      </main>
+
+      <!-- 右サイドバー (Trends & Search) -->
+      <aside class="x-trends-panel">
+        <div class="search-box-wrapper">
+          <input type="text" class="search-box" placeholder="キーワード検索" disabled>
+        </div>
+        <div class="trends-box glass-card">
+          <div class="trends-title">いまどうしてる？</div>
+          <div class="trend-item">
+            <div class="trend-category">テクノロジー · トレンド</div>
+            <div class="trend-name">#新型AI</div>
+            <div class="trend-posts">12.5万件のポスト</div>
+          </div>
+          <div class="trend-item" id="horror-trend">
+            <div class="trend-category">国内で急上昇</div>
+            <div class="trend-name" style="color: var(--blue-glow);">#青い部屋</div>
+            <div class="trend-posts" style="color: var(--blue-glow-muted);">2.1万件のポスト</div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-category">エンターテインメント · トレンド</div>
+            <div class="trend-name">#新作ゲーム</div>
+            <div class="trend-posts">8.4万件のポスト</div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-category">社会 · 急上昇</div>
+            <div class="trend-name">#集団失踪事件</div>
+            <div class="trend-posts">3.2万件のポスト</div>
+          </div>
+          <div class="trend-item">
+            <div class="trend-category">トレンド</div>
+            <div class="trend-name">#サーバー障害</div>
+            <div class="trend-posts">4.5万件のポスト</div>
+          </div>
+        </div>
+        <div class="who-to-follow glass-card">
+          <div class="trends-title">おすすめのユーザー</div>
+          <div class="follow-item">
+            <div class="avatar-placeholder small" style="background-image: url('assets/cat_avatar.png');"></div>
+            <div class="follow-meta">
+              <div class="name">ねこすき</div>
+              <div class="handle">@kitty_love</div>
+            </div>
+            <button class="btn-follow">フォロー</button>
+          </div>
+          <div class="follow-item">
+            <div class="avatar-placeholder small" style="background-image: url('assets/ramen_avatar.png');"></div>
+            <div class="follow-meta">
+              <div class="name">ラーメン次郎</div>
+              <div class="handle">@ramen_junkie</div>
+            </div>
+            <button class="btn-follow">フォロー</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==========================================
+         B. ゲーム攻略Wiki風ビュー (超明るいソシャゲ Wiki に変更)
+         ========================================== -->
+    <div id="wiki-view" class="view-panel">
+      <!-- Wikiヘッダー -->
+      <header class="wiki-header">
+        <div class="wiki-header-top">
+          <div class="wiki-logo">🎮 GamePedia - ゲーム攻略Wikiコミュニティ</div>
+          <div class="wiki-search"><input type="text" placeholder="Wiki内検索..." disabled></div>
+        </div>
+        <nav class="wiki-nav">
+          <a href="#" class="active">ホーム</a>
+          <a href="#">掲示板</a>
+          <a href="#">キャラ一覧</a>
+          <a href="#">最強ランキング</a>
+          <a href="#">初心者ガイド</a>
+          <a href="#">雑談BBS</a>
+        </nav>
+      </header>
+
+      <div class="wiki-layout">
+        <!-- Wiki左カラム (ナビゲーション) -->
+        <aside class="wiki-sidebar-left">
+          <div class="wiki-ad-left">
+            <img src="assets/fake_action_game_ad.png" alt="ソシャゲ広告" class="wiki-ad-img">
+          </div>
+          <div class="wiki-menu-card">
+            <div class="wiki-menu-title">人気記事</div>
+            <ul class="wiki-menu-list">
+              <li><a href="#">リセマラ当たりランキング</a></li>
+              <li><a href="#">最強武器の入手方法</a></li>
+              <li><a href="#">隠しダンジョン攻略情報</a></li>
+              <li><a href="#">バグ・不具合報告板</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Wiki中央コンテンツ (超明るいソシャゲ攻略リセマラランキング) -->
+        <main class="wiki-main-content">
+          <div class="wiki-breadcrumb">GamePedia > プリンセスクラッシュ・スターズ（プリスタ）攻略Wiki > リセマラ</div>
+          <h1 class="wiki-title">【プリスタ】最新リセマラ当たりキャラランキング！最強SSランクTier表</h1>
+          
+          <div class="wiki-article">
+            <div class="wiki-alert-box" style="background-color: rgba(255, 111, 0, 0.05); border-color: rgba(255, 111, 0, 0.3);">
+              <strong style="color: #ff6f00;">[更新情報]</strong> 2026/06/02：正式サービス開始！ガチャ確率アップキャンペーン実施中！
+            </div>
+
+            <p>美少女アクションRPG<strong>『プリンセスクラッシュ・スターズ（プリスタ）』</strong>の最新リセマラ当たりキャラランキングです！効率的なリセマラのやり方や、ガチャから排出される最強SSランクキャラクターの性能考察をまとめています。</p>
+
+            <h2>最強SSランク！超即戦力キャラクター（リセマラ即終了）</h2>
+            <p>ガチャで入手できたら即リセマラを終了して良い、現環境で圧倒的な性能を誇るSSランクキャラクターです！</p>
+            
+            <div style="background-color: var(--wiki-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--wiki-border);">
+              <h3 style="color: #ff6f00; margin-bottom: 8px;">★3 【暁の聖女】ルナ（属性：光 / ジョブ：魔導士）</h3>
+              <p style="font-size: 0.9rem; line-height: 1.5;">光属性 of 全体高火力アタッカー。固有スキル「プリズム・レイ」は敵全体に大ダメージを与えつつ、味方全体の魔法攻撃力を30%アップさせるため、ボス戦から雑魚周回まで幅広く活躍できる最強格です！</p>
+            </div>
+
+            <div style="background-color: var(--wiki-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--wiki-border);">
+              <h3 style="color: #0088cc; margin-bottom: 8px;">★3 【深海の騎士】アリス（属性：水 / ジョブ：守護騎士）</h3>
+              <p style="font-size: 0.9rem; line-height: 1.5;">味方全体への防御バフとシールド付与を持つ超優秀なタンク。アリーナ（PVP）や高難易度レイドにおいてアリスがいるだけでパーティの生存率が劇的に跳ね上がるため、無課金プレイヤーにも超オススメです！</p>
+            </div>
+
+            <h2>効率的なリセマラの手順（所要時間：約5分）</h2>
+            <p>プリスタのリセマラは非常に簡単で、以下の手順で高速周回が可能です！</p>
+            <ol>
+              <li>アプリをインストールし、チュートリアルを進める。</li>
+              <li>プロローグの戦闘シーンは画面右上の「SKIP」ボタンで省略！</li>
+              <li>プレゼントボックスから事前登録報酬の「プリスタストーン 3000個（10連分）」を受け取る。</li>
+              <li>「リリース記念スタートダッシュガチャ」を引く。</li>
+              <li>目当てのSSランクキャラクターが出なかった場合、タイトル画面から「データ削除」を行い、手順1に戻る（アンインストール不要！）。</li>
+            </ol>
+
+            <div class="wiki-comment-section">
+              <h3>攻略スレッドのコメント（12件）</h3>
+              <div class="comment-item">
+                <div class="comment-user">匿名ユーザーID: aB89d2k</div>
+                <div class="comment-text">ルナ引けたから始めてみたけどマジで強すぎるｗｗｗ全体攻撃の回転率高くてサクサク進むわ！</div>
+              </div>
+              <div class="comment-item">
+                <div class="comment-user">匿名ユーザーID: x92Pq7w</div>
+                <div class="comment-text">10連でアリス出たんだけどリセマラ終わってええか？アタッカー引くまで粘ったほうがいい？</div>
+              </div>
+              <div class="comment-item">
+                <div class="comment-user">匿名ユーザーID: tR42m8a</div>
+                <div class="comment-text">アリスは高難易度コンテンツで必須になるから絶対キープした方がいいぞ！おめ！</div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Wiki右カラム (広告枠 & 怪異の引き金) -->
+        <aside class="wiki-sidebar-right">
+          <!-- 通常の広告 -->
+          <div class="wiki-ad-card">
+            <img src="assets/fake_anime_rpg_ad.png" alt="ガチャ広告" class="wiki-ad-img">
+            <div class="wiki-ad-label">広告 (SPONSORED)</div>
+          </div>
+
+          <!-- 怪異の引き金：青い文字化け広告 -->
+          <div class="wiki-ad-card horror-trigger-container" style="border: none;">
+            <div id="horror-ad-trigger" class="horror-blue-ad">
+              <div class="horror-blue-ad-text">縺ゅ↑縺溘?</div>
+            </div>
+            <div class="wiki-ad-label">広告 (SPONSORED)</div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Wikiフッター -->
+      <footer class="wiki-footer">
+        <div>© GamePedia Game Wiki Communities. All Rights Reserved.</div>
+      </footer>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       4. 模擬ポップアップコンテナ
+       ========================================== -->
+  <div id="simulated-popups-container">
+    <!-- JSから動的にポップアップが追加される -->
+  </div>
+
+  <!-- ==========================================
+       5. クライマックス：全画面侵食 / シャットダウンオーバーレイ
+       ========================================== -->
+  <div id="horror-climax-overlay" class="full-overlay">
+    <!-- 全画面犠牲者名簿スクロール (真っ青な背景、装飾なし) -->
+    <div id="main-registry-container" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #0000ff; z-index: 2500; overflow: hidden;">
+      <div class="pip-registry-container" style="border: none; background: transparent; box-shadow: none; width: 100%; height: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <div class="pip-scroll-wrapper" id="main-registry-scroll" style="font-family: 'Shippori Mincho B1', 'MS Mincho', 'ＭＳ 明朝', 'Sawarabi Mincho', 'Hiragino Mincho ProN', serif; font-weight: 400; font-size: 1.25rem; letter-spacing: 1px; line-height: 1.6;">
+          <!-- 本名とユーザー名が淡々とゆっくり流れる -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 青いグリッチエフェクトやシャットダウン画面が動的に描画される -->
+    <div id="shutdown-screen" class="shutdown-container">
+      <div class="shutdown-progress-ring">
+        <svg class="ring-svg" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
+          <circle class="ring-progress" cx="50" cy="50" r="40"></circle>
+        </svg>
+      </div>
+      <div class="shutdown-message">シャットダウンしています...</div>
+    </div>
+    
+    <!-- CRT電源オフ時の1点収縮エフェクト -->
+    <div id="crt-off-dot"></div>
+  </div>
+
+  <!-- ==========================================
+       6. 404 Not Found 画面
+       ========================================== -->
+  <div id="gameover-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #ffffff !important; color: #000000 !important; font-family: sans-serif; padding: 40px; text-align: left; z-index: 99999; box-sizing: border-box; overflow: auto;">
+    <div style="max-width: 800px; margin: 50px auto 0 auto; width: 100%; box-sizing: border-box;">
+      <h1 style="font-size: 2.3rem; font-weight: normal; margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid #cccccc; padding-bottom: 10px; color: #000000 !important; font-family: sans-serif; text-align: left; letter-spacing: normal; border-top: none; background: none;">Not Found</h1>
+      <p style="font-size: 1.1rem; line-height: 1.5; margin-bottom: 25px; font-family: sans-serif; color: #000000 !important;">The requested URL was not found on this server.</p>
+      <hr style="border: 0; border-top: 1px solid #cccccc; margin-bottom: 15px;">
+      <address style="font-style: italic; font-size: 0.95rem; font-family: sans-serif; color: #000000 !important;">Apache/2.4.41 (Ubuntu) Server at localhost Port 8080</address>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       7. 逃走防止オーバーレイ (Escape Blocker Overlay)
+       ========================================== -->
+  <div id="escape-blocker-overlay" class="full-overlay" style="background-color: #0000ff; z-index: 2800; cursor: pointer; display: flex; flex-direction: column;">
+    <div class="glitch-text-wrapper" style="margin: auto; text-align: center;">
+      <div class="blue-glitch-text" style="font-size: 3.5rem; color: #ffffff; font-family: 'Shippori Mincho B1', 'MS Mincho', 'ＭＳ 明朝', serif; letter-spacing: 4px;">にげることはできません</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
